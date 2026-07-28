@@ -78,6 +78,7 @@ const App = {
       case "categories":
         await this._loadCategories();
         break;
+      case "shortcut": await this._loadShortcutHistory(); break;
       case "sync":
         await this._loadSyncPage();
         break;
@@ -571,6 +572,50 @@ const App = {
     });
   },
 
+
+  // ============ 快捷指令相关 ============
+
+  async testShortcut() {
+    // 模拟快捷指令导入
+    const data = {
+      amount: (Math.random() * 100 + 5).toFixed(2),
+      merchant: ["星巴克", "滴滴出行", "美团外卖", "7-11便利店", "瑞幸咖啡"][Math.floor(Math.random() * 5)],
+      date: new Date().toISOString().substring(0, 10),
+      type: "expense",
+    };
+    await db.addFromShortcut(data);
+    this._showToast(`🧪 模拟导入 ¥${data.amount} - ${data.merchant}`, "success");
+    await this._loadShortcutHistory();
+  },
+
+  async _loadShortcutHistory() {
+    const all = await db.getAll("transactions");
+    const shortcutTx = all.filter(t => t.platform === "shortcut").sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id).slice(0, 20);
+    
+    const container = document.getElementById("shortcutHistory");
+    if (!container) return;
+
+    if (shortcutTx.length === 0) {
+      container.innerHTML = `<div class="empty-state" style="padding:24px"><p style="font-size:13px">暂无快捷指令导入记录</p><p class="empty-hint">设置好快捷指令后，截图会自动显示在这里</p></div>`;
+      return;
+    }
+
+    container.innerHTML = shortcutTx.map(t => `
+      <div class="tx-card" style="margin:0 0 6px 0">
+        <div class="tx-card-left">
+          <div class="tx-cat-icon" style="background:${Charts._catColor(t.category)}">${Charts._catIcon(t.category)}</div>
+        </div>
+        <div class="tx-card-body">
+          <div class="tx-merchant">${t.merchant || "快捷导入"}</div>
+          <div class="tx-meta">${t.date} · ${t.category}</div>
+        </div>
+        <div class="tx-card-right">
+          <div class="tx-amount expense">-¥${t.amount.toFixed(2)}</div>
+          <div class="tx-platform">⚡快捷指令</div>
+        </div>
+      </div>
+    `).join("");
+  },
   // ============ Toast 提示 ============
 
   _showToast(message, type = "info") {
@@ -598,3 +643,4 @@ const App = {
 
 // 页面加载后启动
 document.addEventListener("DOMContentLoaded", () => App.init());
+
