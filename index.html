@@ -1,0 +1,384 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0F1923">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./icons/icon-192.svg">
+<link rel="icon" type="image/svg+xml" href="./icons/icon-192.svg">
+<title>智能记账</title>
+<link rel="stylesheet" href="./css/style.css">
+</head>
+<body>
+
+<div class="app-container" id="app">
+
+  <!-- ========== Header ========== -->
+  <header class="app-header">
+    <h1>📊 智能记账</h1>
+    <div class="header-actions">
+      <button class="header-btn" onclick="App.navigateTo('add')" title="记账">➕</button>
+    </div>
+  </header>
+
+  <!-- ========== Main Content ========== -->
+  <main class="main-content" id="mainContent">
+
+    <!-- ========== Dashboard Page ========== -->
+    <div class="page active" id="page-dashboard">
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">本月支出</div>
+          <div class="stat-value negative" id="totalExpense">¥0.00</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">本月收入</div>
+          <div class="stat-value positive" id="totalIncome">¥0.00</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">结余</div>
+          <div class="stat-value" id="balance">¥0.00</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">笔数</div>
+          <div class="stat-value" id="txCount" style="color:var(--text-primary)">0</div>
+        </div>
+      </div>
+
+      <!-- 月选择器（隐藏，用于 charts 初始化） -->
+      <div style="display:none">
+        <input type="number" id="chartYear">
+        <input type="number" id="chartMonth">
+        <input type="month" id="yearMonth">
+      </div>
+
+      <div class="section-card">
+        <div class="section-title">📊 支出分类</div>
+        <div class="chart-wrapper small"><canvas id="pieChart"></canvas></div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-title">📈 每日支出趋势</div>
+        <div class="chart-wrapper"><canvas id="barChart"></canvas></div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-title">🕐 最近交易</div>
+        <div id="recentTx"></div>
+      </div>
+    </div>
+
+    <!-- ========== Add Transaction Page ========== -->
+    <div class="page" id="page-add">
+      <div class="form-section">
+        <form id="addForm">
+          <div class="form-card">
+            <div class="form-title">✏️ 记一笔</div>
+
+            <!-- 类型切换 -->
+            <div class="type-toggle">
+              <label class="type-btn expense-btn active">
+                <input type="radio" name="txType" value="expense" checked> 💸 支出
+              </label>
+              <label class="type-btn income-btn">
+                <input type="radio" name="txType" value="income"> 💰 收入
+              </label>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">金额</label>
+              <input class="form-input" type="text" id="addAmount" placeholder="0.00" inputmode="decimal" autocomplete="off">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">商家/用途</label>
+              <input class="form-input" id="addMerchant" placeholder="如：星巴克、滴滴出行" autocomplete="off">
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">日期</label>
+                <input class="form-input" type="date" id="addDate">
+              </div>
+              <div class="form-group">
+                <label class="form-label">分类</label>
+                <select class="form-select" id="addCategory">
+                  <option value="餐饮美食">🍜 餐饮美食</option>
+                  <option value="交通出行">🚇 交通出行</option>
+                  <option value="购物消费">🛒 购物消费</option>
+                  <option value="娱乐休闲">🎮 娱乐休闲</option>
+                  <option value="居住通讯">🏠 居住通讯</option>
+                  <option value="医疗健康">💊 医疗健康</option>
+                  <option value="教育学习">📚 教育学习</option>
+                  <option value="转账红包">💼 转账红包</option>
+                  <option value="其他">📦 其他</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">描述（可选）</label>
+              <input class="form-input" id="addDesc" placeholder="备注或商品说明">
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">支付方式</label>
+                <select class="form-select" id="addPayment">
+                  <option value="">选择支付方式</option>
+                  <option value="微信支付">微信支付</option>
+                  <option value="支付宝">支付宝</option>
+                  <option value="抖音支付">抖音支付</option>
+                  <option value="银行卡">银行卡</option>
+                  <option value="现金">现金</option>
+                  <option value="其他">其他</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">备注</label>
+                <input class="form-input" id="addRemark" placeholder="备注">
+              </div>
+            </div>
+
+            <div class="btn-group">
+              <button type="submit" class="btn btn-primary submit-btn">✅ 保存</button>
+              <button type="reset" class="btn btn-secondary" onclick="App.navigateTo('dashboard')">取消</button>
+            </div>
+          </div>
+        </form>
+
+        <!-- 📸 截图 OCR 导入 -->
+        <div class="form-card" id="ocrSection">
+          <div class="form-title">📸 截图识别</div>
+          <p style="font-size:12px;color:var(--text-muted);margin-bottom:12px">
+            上传支付截图或粘贴文字，自动识别金额和商家
+          </p>
+          <div class="ocr-buttons">
+            <button type="button" class="ocr-btn" id="ocrCameraBtn">📷 拍照</button>
+            <button type="button" class="ocr-btn" id="ocrGalleryBtn">🖼 相册</button>
+          </div>
+          <input type="file" id="ocrImageInput" accept="image/*" style="display:none">
+          <img class="ocr-preview" id="ocrPreview" alt="识别预览">
+          <div class="import-status" id="ocrStatus">拍照或选择图片，自动识别金额和商家</div>
+
+          <label class="form-label" style="margin-top:12px">或手动粘贴截图中的文字</label>
+          <textarea class="ocr-textarea" id="ocrManualText" placeholder="粘贴截图中的文字..."></textarea>
+          <button type="button" class="btn btn-secondary btn-sm" id="ocrParseBtn" style="margin-top:8px">🔍 解析文字</button>
+        </div>
+
+        <!-- 📥 CSV 导入 -->
+        <div class="form-card">
+          <div class="form-title">📥 导入账单</div>
+          <p style="font-size:12px;color:var(--text-muted);margin-bottom:12px">
+            支持微信支付、支付宝导出的 CSV 账单，自动识别分类
+          </p>
+          <div class="import-area" onclick="document.getElementById('csvFileInput').click()">
+            <div class="import-icon">📄</div>
+            <div class="import-text">点击选择 CSV 账单文件</div>
+          </div>
+          <input type="file" id="csvFileInput" accept=".csv" style="display:none">
+          <div class="import-status" id="importStatus"></div>
+          <details style="margin-top:12px;font-size:12px;color:var(--text-muted)">
+            <summary style="cursor:pointer">📖 如何导出微信/支付宝账单？</summary>
+            <p style="margin-top:8px"><strong>微信支付：</strong>我 → 服务 → 钱包 → 账单 → 右上角··· → 导出账单 → 用作个人对账</p>
+            <p><strong>支付宝：</strong>我的 → 账单 → 右上角··· → 开具交易流水证明 → 用于个人对账</p>
+            <p>导出后选择 CSV 格式保存到手机，再在这里上传</p>
+          </details>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== Transactions Page ========== -->
+    <div class="page" id="page-transactions">
+      <div class="filter-bar">
+        <input class="search-input" id="searchInput" placeholder="🔍 搜索商家/分类..." oninput="App._loadTransactions()">
+        <select class="filter-select" id="catFilter" onchange="App._loadTransactions()">
+          <option value="">全部分类</option>
+          <option value="餐饮美食">🍜 餐饮</option>
+          <option value="交通出行">🚇 交通</option>
+          <option value="购物消费">🛒 购物</option>
+          <option value="娱乐休闲">🎮 娱乐</option>
+          <option value="居住通讯">🏠 居住</option>
+          <option value="医疗健康">💊 医疗</option>
+          <option value="教育学习">📚 教育</option>
+          <option value="转账红包">💼 转账</option>
+          <option value="其他">📦 其他</option>
+        </select>
+      </div>
+      <div id="txList"></div>
+    </div>
+
+    <!-- ========== Analytics Page ========== -->
+    <div class="page" id="page-analytics">
+      <div class="section-card">
+        <div class="section-title">📈 月度支出趋势</div>
+        <div class="chart-wrapper"><canvas id="trendChart"></canvas></div>
+      </div>
+      <div class="section-card">
+        <div class="section-title">🏆 分类排名</div>
+        <div id="categoryRank"></div>
+      </div>
+    </div>
+
+    <!-- ========== Categories Page ========== -->
+    <div class="page" id="page-categories">
+      <div class="section-card">
+        <div class="section-title">📂 分类管理</div>
+        <p style="font-size:12px;color:var(--text-muted);margin-bottom:12px">
+          导入账单时自动按以下分类归类，你也可以自定义关键词规则
+        </p>
+        <div id="categoriesList" class="categories-grid" style="padding:0"></div>
+      </div>
+
+      <div class="section-card">
+        <div class="section-title">🤖 自动分类规则</div>
+        <p style="font-size:12px;color:var(--text-muted);margin-bottom:12px">
+          当商家或商品描述命中关键词时，自动归入对应分类
+        </p>
+        <div id="rulesList"></div>
+        <div class="add-rule-row">
+          <input class="form-input" id="ruleKeywords" placeholder="关键词，如：星巴克,咖啡" style="font-size:13px">
+          <select class="form-select" id="ruleCategory" style="width:auto;font-size:12px">
+            <option value="餐饮美食">🍜 餐饮</option>
+            <option value="交通出行">🚇 交通</option>
+            <option value="购物消费">🛒 购物</option>
+            <option value="娱乐休闲">🎮 娱乐</option>
+            <option value="居住通讯">🏠 居住</option>
+            <option value="医疗健康">💊 医疗</option>
+            <option value="教育学习">📚 教育</option>
+            <option value="转账红包">💼 转账</option>
+            <option value="其他">📦 其他</option>
+          </select>
+          <button class="btn btn-primary btn-sm" id="addRuleBtn" style="width:auto;white-space:nowrap">添加</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== Sync Page ========== -->
+    <div class="page" id="page-sync">
+      <div class="form-section">
+        <div class="sync-card">
+          <div class="sync-card-title">☁️ iCloud Drive 同步</div>
+          <div class="sync-card-desc">
+            在 iCloud Drive 中保存/读取记账数据，实现 iPhone、iPad、Mac 多设备同步
+          </div>
+          <div class="btn-group">
+            <button class="btn btn-primary" id="synciCloud">☁️ 保存到 iCloud</button>
+            <button class="btn btn-secondary" id="synciCloudImport">📂 从 iCloud 读取</button>
+          </div>
+        </div>
+
+        <div class="sync-card">
+          <div class="sync-card-title">📦 JSON 备份</div>
+          <div class="sync-card-desc">
+            导出完整数据为 JSON 文件，可导入到其他设备或作为备份保留
+          </div>
+          <div class="btn-group">
+            <button class="btn btn-primary" id="syncExport">📤 导出 JSON</button>
+            <button class="btn btn-secondary" id="syncImport">📥 导入 JSON/CSV</button>
+          </div>
+        </div>
+
+        <div class="sync-card">
+          <div class="sync-card-title">📊 导出 CSV 报表</div>
+          <div class="sync-card-desc">导出所有交易数据为 CSV 文件，可用 Excel/WPS 打开分析</div>
+          <button class="btn btn-secondary" id="syncExportCSV">📄 导出 CSV</button>
+        </div>
+
+        <div class="sync-card">
+          <div class="sync-card-title">📱 iOS 快捷指令</div>
+          <div class="sync-card-desc">
+            设置快捷指令后，支付截图自动识别并发送到此应用
+          </div>
+          <details>
+            <summary style="cursor:pointer;font-size:13px;color:var(--accent)">查看设置步骤</summary>
+            <div style="margin-top:10px;font-size:12px;color:var(--text-secondary);line-height:1.8">
+              <p><strong>1.</strong> 打开「快捷指令」App → 自动化 → 创建个人自动化</p>
+              <p><strong>2.</strong> 选择「截屏」作为触发条件</p>
+              <p><strong>3.</strong> 添加操作「提取图像中的文本」</p>
+              <p><strong>4.</strong> 添加操作「URL」并填入本应用的地址，格式如下：</p>
+              <code style="display:block;background:var(--bg-input);padding:8px;border-radius:4px;margin:4px 0;word-break:break-all;font-size:11px">
+                [应用URL]?action=add&amount=[金额]&merchant=[商家]
+              </code>
+              <p><strong>5.</strong> 将本应用添加到主屏幕后，复制其 URL 替换上方地址</p>
+              <p><strong>6.</strong> 也可以将数据追加到 iCloud 的 JSON 文件中，再从本应用导入</p>
+              <p style="margin-top:8px;color:var(--text-muted)">💡 更完整的快捷指令模板可参考项目附带的 README</p>
+            </div>
+          </details>
+        </div>
+
+        <div class="sync-info" id="lastSyncInfo">尚未同步过</div>
+      </div>
+    </div>
+
+    <!-- ========== Settings Page ========== -->
+    <div class="page" id="page-settings">
+      <div class="form-section">
+        <div class="settings-item">
+          <span class="settings-label">📊 总交易笔数</span>
+          <span class="settings-value" id="totalTxCount">0 条</span>
+        </div>
+        <div class="settings-item">
+          <span class="settings-label">💾 本地存储用量</span>
+          <span class="settings-value" id="storageInfo">计算中...</span>
+        </div>
+        <div class="settings-item">
+          <span class="settings-label">📱 版本</span>
+          <span class="settings-value">v1.0.0</span>
+        </div>
+        <div style="margin-top:24px">
+          <button class="btn btn-danger" id="clearAllData">🗑 清除所有数据</button>
+        </div>
+        <p style="font-size:11px;color:var(--text-muted);text-align:center;margin-top:12px">
+          数据仅存储在本地浏览器中，建议定期备份
+        </p>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ========== Bottom Navigation ========== -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" data-nav="dashboard">
+      <span class="nav-icon">📊</span>
+      <span class="nav-label">首页</span>
+    </button>
+    <button class="nav-item" data-nav="transactions">
+      <span class="nav-icon">📋</span>
+      <span class="nav-label">账单</span>
+    </button>
+    <button class="nav-item" data-nav="add">
+      <span class="nav-icon">➕</span>
+      <span class="nav-label">记账</span>
+    </button>
+    <button class="nav-item" data-nav="analytics">
+      <span class="nav-icon">📈</span>
+      <span class="nav-label">分析</span>
+    </button>
+    <button class="nav-item" data-nav="sync">
+      <span class="nav-icon">☁️</span>
+      <span class="nav-label">同步</span>
+    </button>
+  </nav>
+
+  <!-- ========== Toast Container ========== -->
+  <div class="toast-container" id="toastContainer"></div>
+</div>
+
+<!-- ========== CDN Libraries ========== -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
+
+<!-- ========== App Scripts ========== -->
+<script src="./js/db.js"></script>
+<script src="./js/parser.js"></script>
+<script src="./js/categorizer.js"></script>
+<script src="./js/charts.js"></script>
+<script src="./js/sync.js"></script>
+<script src="./js/app.js"></script>
+</body>
+</html>
