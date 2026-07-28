@@ -258,6 +258,63 @@
       </div>
     </div>
 
+    <!-- ========== Shortcut Import Page ========== -->
+    <div class="page" id="page-shortcut">
+      <div class="form-section">
+        <div class="sync-card" style="text-align:center;padding:32px 16px">
+          <div style="font-size:48px;margin-bottom:12px">⚡</div>
+          <div class="sync-card-title" style="font-size:18px">快捷指令导入</div>
+          <div class="sync-card-desc" style="font-size:13px">
+            设置 iOS 快捷指令后，每次支付截图自动识别并记录到此 App
+          </div>
+        </div>
+
+        <!-- 最近导入 -->
+        <div class="sync-card">
+          <div class="sync-card-title">📥 最近通过快捷指令导入</div>
+          <div id="shortcutHistory">
+            <div class="empty-state" style="padding:24px">
+              <p style="font-size:13px">暂无快捷指令导入记录</p>
+              <p class="empty-hint">设置好快捷指令后，截图会自动显示在这里</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 测试入口 -->
+        <div class="sync-card">
+          <div class="sync-card-title">🔗 测试快捷指令</div>
+          <div class="sync-card-desc">快捷指令通过以下 URL 发送数据，App 自动接收并保存</div>
+          <div style="background:var(--bg-input);padding:12px;border-radius:8px;word-break:break-all;font-size:12px;margin-bottom:12px;font-family:monospace">
+            [App地址]/?action=add&amount=12.50&merchant=星巴克
+          </div>
+          <div class="btn-group">
+            <button class="btn btn-primary btn-sm" onclick="App.testShortcut()">🧪 模拟测试导入</button>
+          </div>
+        </div>
+
+        <!-- 设置步骤 -->
+        <div class="sync-card">
+          <div class="sync-card-title">📖 设置步骤</div>
+          <div style="font-size:13px;color:var(--text-secondary);line-height:2">
+            <p><strong>第 1 步：</strong>打开「快捷指令」App</p>
+            <p><strong>第 2 步：</strong>点底部「自动化」→ 右上角「+」→「创建个人自动化」</p>
+            <p><strong>第 3 步：</strong>选择「截屏」→ 点「下一步」</p>
+            <p><strong>第 4 步：</strong>点「添加操作」→ 搜索「提取图像中的文本」→ 选择</p>
+            <p><strong>第 5 步：</strong>再点「添加操作」→ 搜索「URL」→ 填入下方地址模板</p>
+            <p><strong>第 6 步：</strong>再点「添加操作」→ 搜索「打开URL」→ 选择</p>
+            <p><strong>第 7 步：</strong>运行一下测试，截张图看看效果</p>
+          </div>
+        </div>
+
+        <!-- 正则模板 -->
+        <div class="sync-card">
+          <div class="sync-card-title">🧩 URL 模板</div>
+          <div class="sync-card-desc">复制下面的模板到快捷指令的 URL 操作中，替换金额和商家</div>
+          <textarea class="ocr-textarea" id="shortcutURLTemplate" readonly style="height:60px;font-size:12px">https://zz315250961.github.io/expense-tracker/?action=add&amount=[识别到的金额]&merchant=[识别到的商家]</textarea>
+          <button class="btn btn-secondary btn-sm" style="margin-top:8px" onclick="navigator.clipboard?.writeText(document.getElementById('shortcutURLTemplate').value);App._showToast('已复制','success')">📋 复制模板</button>
+        </div>
+      </div>
+    </div>
     <!-- ========== Sync Page ========== -->
     <div class="page" id="page-sync">
       <div class="form-section">
@@ -359,6 +416,10 @@
       <span class="nav-icon">📈</span>
       <span class="nav-label">分析</span>
     </button>
+    <button class="nav-item" data-nav="shortcut">
+      <span class="nav-icon">⚡</span>
+      <span class="nav-label">快捷</span>
+    </button>
     <button class="nav-item" data-nav="sync">
       <span class="nav-icon">☁️</span>
       <span class="nav-label">同步</span>
@@ -382,3 +443,5 @@
 <script src="./js/app.js"></script>
 </body>
 </html>
+
+
